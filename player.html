@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DASH Player with Subtitles</title>
+    <script src="https://cdn.dashjs.org/latest/dash.all.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        h1 {
+            text-align: center;
+            color: #4CAF50;
+        }
+        .player-container {
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .info {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .info h2 {
+            margin-top: 0;
+            color: #4CAF50;
+        }
+        .info ul {
+            line-height: 1.8;
+        }
+        .subtitle-selector {
+            margin: 20px 0;
+            padding: 15px;
+            background: #2a2a2a;
+            border-radius: 8px;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .code-block {
+            background: #000;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        code {
+            color: #4CAF50;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎬 DASH Video Player with Multiple Subtitles</h1>
+    
+    <div class="player-container">
+        <video id="videoPlayer" controls></video>
+    </div>
+
+    <div class="subtitle-selector">
+        <h3>Select Subtitle Language:</h3>
+        <button onclick="setSubtitle('en')">🇬🇧 English</button>
+        <button onclick="setSubtitle('es')">🇪🇸 Spanish</button>
+        <button onclick="setSubtitle('fr')">🇫🇷 French</button>
+        <button onclick="setSubtitle('off')">❌ No Subtitles</button>
+    </div>
+
+    <div class="info">
+        <h2>📊 Video Information</h2>
+        <ul>
+            <li><strong>Format:</strong> MPEG-DASH</li>
+            <li><strong>Duration:</strong> 2 minutes</li>
+            <li><strong>Resolution:</strong> 720x306</li>
+            <li><strong>Video Codec:</strong> H.264 (AVC)</li>
+            <li><strong>Audio Codec:</strong> AAC</li>
+            <li><strong>Subtitle Tracks:</strong> English, Spanish, French (WebVTT)</li>
+            <li><strong>Adaptive Bitrates:</strong> 800kbps, 400kbps</li>
+        </ul>
+    </div>
+
+    <div class="info">
+        <h2>🔗 How to Use This DASH Stream</h2>
+        <p><strong>Manifest URL (with subtitles):</strong></p>
+        <div class="code-block">
+            <code>manifest_with_subtitles.mpd</code>
+        </div>
+        
+        <p><strong>Original Manifest URL (without subtitles):</strong></p>
+        <div class="code-block">
+            <code>manifest.mpd</code>
+        </div>
+
+        <p><strong>To host this stream:</strong></p>
+        <ol>
+            <li>Upload all files in the <code>dash_output</code> folder to your web server</li>
+            <li>Ensure CORS headers are properly configured</li>
+            <li>Reference the manifest URL in your player</li>
+        </ol>
+
+        <p><strong>Required Files:</strong></p>
+        <ul>
+            <li><code>manifest_with_subtitles.mpd</code> - Main manifest with subtitle references</li>
+            <li><code>init-0.m4s</code> - Video initialization segment</li>
+            <li><code>init-1.m4s</code> - Audio initialization segment</li>
+            <li><code>chunk-0-*.m4s</code> - Video segments (30 files)</li>
+            <li><code>chunk-1-*.m4s</code> - Audio segments (30 files)</li>
+            <li><code>subtitles_en.vtt</code> - English subtitles</li>
+            <li><code>subtitles_es.vtt</code> - Spanish subtitles</li>
+            <li><code>subtitles_fr.vtt</code> - French subtitles</li>
+        </ul>
+    </div>
+
+    <div class="info">
+        <h2>🎯 Player Integration Examples</h2>
+        
+        <h3>Dash.js (JavaScript)</h3>
+        <div class="code-block">
+            <code>
+var player = dashjs.MediaPlayer().create();<br>
+player.initialize(document.querySelector("#videoPlayer"), "manifest_with_subtitles.mpd", true);
+            </code>
+        </div>
+
+        <h3>Shaka Player (JavaScript)</h3>
+        <div class="code-block">
+            <code>
+var player = new shaka.Player(video);<br>
+player.load('manifest_with_subtitles.mpd');
+            </code>
+        </div>
+
+        <h3>JW Player</h3>
+        <div class="code-block">
+            <code>
+jwplayer("player").setup({<br>
+&nbsp;&nbsp;file: "manifest_with_subtitles.mpd",<br>
+&nbsp;&nbsp;type: "dash"<br>
+});
+            </code>
+        </div>
+    </div>
+
+    <script>
+        var player = dashjs.MediaPlayer().create();
+        var video = document.querySelector("#videoPlayer");
+        
+        // Initialize player with the manifest that includes subtitles
+        player.initialize(video, "manifest_with_subtitles.mpd", true);
+        
+        // Enable subtitles by default
+        player.on(dashjs.MediaPlayer.events.STREAM_INITIALIZED, function() {
+            var tracks = player.getTracksFor("text");
+            console.log("Available subtitle tracks:", tracks);
+        });
+
+        function setSubtitle(lang) {
+            var tracks = player.getTracksFor("text");
+            
+            if (lang === 'off') {
+                player.setTextTrack(-1); // Disable subtitles
+                console.log("Subtitles disabled");
+            } else {
+                tracks.forEach(function(track, index) {
+                    if (track.lang === lang) {
+                        player.setTextTrack(index);
+                        console.log("Subtitle set to:", lang);
+                    }
+                });
+            }
+        }
+
+        // Enable first subtitle track by default (English)
+        player.on(dashjs.MediaPlayer.events.STREAM_INITIALIZED, function() {
+            setTimeout(function() {
+                setSubtitle('en');
+            }, 500);
+        });
+    </script>
+</body>
+</html>
